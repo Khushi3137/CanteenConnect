@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   ShoppingBag, 
@@ -8,23 +8,57 @@ import {
   ArrowRight, 
   UtensilsCrossed, 
   Info,
-  ShieldCheck
+  AlertCircle
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { foodService } from '../../services/foodService';
 
 const CartPage = () => {
-  const { cartItems, updateQuantity, removeFromCart, clearCart, cartTotal, cartCount } = useCart();
+  const {
+    cartItems,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    syncCartWithMenu,
+    cartTotal,
+    cartCount,
+  } = useCart();
   const navigate = useNavigate();
+  const [syncNotice, setSyncNotice] = useState('');
+
+  useEffect(() => {
+    if (cartItems.length === 0) return;
+    const syncCart = async () => {
+      try {
+        const res = await foodService.getFoodItems();
+        if (!res.success) return;
+        const { removedNames, priceUpdated } = syncCartWithMenu(res.data);
+        if (removedNames.length > 0) {
+          setSyncNotice(
+            `${removedNames.join(', ')} ${removedNames.length === 1 ? 'is' : 'are'} currently unavailable and ${removedNames.length === 1 ? 'has' : 'have'} been removed from your cart.`
+          );
+        } else if (priceUpdated) {
+          setSyncNotice('Menu prices were updated to match the latest canteen rates.');
+        }
+      } catch (err) {
+        console.error('Failed to sync cart with menu:', err);
+      }
+    };
+    syncCart();
+  }, []);
 
   if (cartItems.length === 0) {
     return (
-      <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center max-w-lg mx-auto shadow-xs my-8">
+      <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center max-w-lg mx-auto shadow-sm my-8">
         <div className="w-20 h-20 rounded-3xl bg-orange-50 text-orange-500 flex items-center justify-center mx-auto mb-5 shadow-inner">
           <ShoppingBag className="w-10 h-10" />
         </div>
         <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">
           Your Cart is Empty
         </h2>
+        {syncNotice && (
+          <p className="mt-2 text-xs font-medium text-rose-700">{syncNotice}</p>
+        )}
         <p className="text-sm text-slate-500 mt-2 max-w-sm mx-auto leading-relaxed">
           Looks like you haven't added any canteen items yet. Browse our menu to pick your favorite snack or meal!
         </p>
@@ -60,13 +94,28 @@ const CartPage = () => {
         </button>
       </div>
 
+      {syncNotice && (
+        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl flex items-center justify-between gap-3 text-amber-800 text-xs font-medium">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{syncNotice}</span>
+          </div>
+          <button
+            onClick={() => setSyncNotice('')}
+            className="font-bold text-amber-700 hover:text-amber-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Cart Items List */}
         <div className="lg:col-span-2 space-y-3">
           {cartItems.map((item) => (
             <div
               key={item._id}
-              className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
             >
               <div className="flex items-center gap-4">
                 <div className="w-20 h-20 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-100">
@@ -107,7 +156,7 @@ const CartPage = () => {
                   <button
                     type="button"
                     onClick={() => updateQuantity(item._id, item.quantity - 1)}
-                    className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-xs transition"
+                    className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-sm transition"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
@@ -117,7 +166,7 @@ const CartPage = () => {
                   <button
                     type="button"
                     onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                    className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-xs transition"
+                    className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-sm transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
@@ -153,7 +202,7 @@ const CartPage = () => {
         </div>
 
         {/* Order Summary Card */}
-        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs space-y-6">
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
           <h2 className="text-lg font-extrabold text-slate-900 pb-3 border-b border-slate-100">
             Order Summary
           </h2>

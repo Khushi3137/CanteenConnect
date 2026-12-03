@@ -16,8 +16,8 @@ const AdminProfile = () => {
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div className="p-6 bg-linear-to-r from-slate-900 to-slate-800 text-white flex items-center gap-4">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div className="p-6 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-orange-600 flex items-center justify-center font-black text-2xl text-white shadow-lg">
             {user?.name?.charAt(0).toUpperCase() || 'A'}
           </div>

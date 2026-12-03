@@ -1,6 +1,11 @@
 import api from './api';
 
 export const orderService = {
+  getPickupSlots: async () => {
+    const response = await api.get('/orders/pickup-slots');
+    return response.data;
+  },
+
   createOrder: async (orderData) => {
     const response = await api.post('/orders', orderData);
     return response.data;

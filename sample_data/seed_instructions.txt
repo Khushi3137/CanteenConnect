@@ -1,0 +1,32 @@
+Campus Canteen Pre-Order Management System
+Seed Data Setup Instructions
+
+1. Open a terminal in the server folder:
+   cd server
+
+2. Create a .env file from .env.example and configure:
+   MONGO_URI=<your MongoDB connection URI>
+   JWT_SECRET=<your long random secret>
+   PORT=5000
+   NODE_ENV=development
+
+3. Install server dependencies:
+   npm install
+
+4. Seed the demo database:
+   npm run seed
+
+   Warning: the seed command removes existing users, food items, and orders
+   before creating the demo accounts, sample menu, and sample orders.
+
+5. Start the backend server:
+   npm run dev
+
+6. In a second terminal, start the frontend:
+   cd client
+   npm install
+   npm run dev
+
+7. Open http://localhost:5173 and sign in using the accounts in demo_accounts.txt.
+
+Seed source file: server/seed/seed.js

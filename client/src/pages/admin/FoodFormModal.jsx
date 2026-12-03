@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, AlertCircle } from 'lucide-react';
+import { isPositiveNumber, isValidHttpUrl } from '../../utils/validators';
 
 const categories = ['Snacks', 'Meals', 'Beverages', 'Desserts', 'Breakfast'];
 
@@ -46,27 +47,62 @@ const FoodFormModal = ({ isOpen, onClose, onSubmit, initialData = null }) => {
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
+    if (error) setError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setError('');
 
-    if (!formData.name.trim() || !formData.description.trim() || formData.price === '') {
-      setError('Please provide name, description, and price.');
+    const trimmedName = formData.name.trim();
+    const trimmedDesc = formData.description.trim();
+    const trimmedImage = formData.image.trim();
+
+    if (!trimmedName) {
+      setError('Food name cannot be empty.');
       return;
     }
 
-    if (Number(formData.price) < 0) {
-      setError('Price cannot be negative.');
+    if (trimmedName.length < 2 || trimmedName.length > 100) {
+      setError('Food name must be between 2 and 100 characters.');
+      return;
+    }
+
+    if (!trimmedDesc) {
+      setError('Please provide a food description.');
+      return;
+    }
+
+    if (trimmedDesc.length > 500) {
+      setError('Description cannot exceed 500 characters.');
+      return;
+    }
+
+    if (!isPositiveNumber(formData.price)) {
+      setError('Price must be a valid number greater than zero.');
+      return;
+    }
+
+    if (!formData.category || !formData.category.trim()) {
+      setError('Please select a food category.');
+      return;
+    }
+
+    if (trimmedImage && !isValidHttpUrl(trimmedImage)) {
+      setError('Image URL must start with http:// or https://.');
       return;
     }
 
     setSubmitting(true);
     try {
       await onSubmit({
-        ...formData,
-        price: Number(formData.price),
+        name: trimmedName,
+        description: trimmedDesc,
+        price: Number(Number(formData.price).toFixed(2)),
+        category: formData.category.trim(),
+        image: trimmedImage,
+        available: Boolean(formData.available),
       });
       onClose();
     } catch (err) {
@@ -77,7 +113,7 @@ const FoodFormModal = ({ isOpen, onClose, onSubmit, initialData = null }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
       <div className="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
         <button
           onClick={onClose}
@@ -100,7 +136,7 @@ const FoodFormModal = ({ isOpen, onClose, onSubmit, initialData = null }) => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
               Food Item Name *
@@ -143,8 +179,8 @@ const FoodFormModal = ({ isOpen, onClose, onSubmit, initialData = null }) => {
                 type="number"
                 name="price"
                 required
-                min="0"
-                step="1"
+                min="0.01"
+                step="0.01"
                 value={formData.price}
                 onChange={handleChange}
                 placeholder="e.g. 50"

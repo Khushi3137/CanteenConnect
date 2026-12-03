@@ -119,12 +119,15 @@ sequenceDiagram
     Frontend-->>Student: Show "Ready at Counter #2" banner
 
     Student->>Admin: Hands over cash at counter & quotes Order ID
-    Admin->>Frontend: Click "Mark Completed (Paid)"
-    Frontend->>Backend: PUT /api/admin/orders/:id/status { status: 'Completed', paymentStatus: 'Paid' }
-    Backend->>DB: Update orderStatus = 'Completed', paymentStatus = 'Paid'
-    DB-->>Backend: Record finalized
+    Admin->>Frontend: Mark order Completed
+    Frontend->>Backend: PUT /api/admin/orders/:id/status { status: 'Completed' }
+    Backend->>DB: Update orderStatus; paymentStatus remains 'Pending'
+    Admin->>Frontend: Confirm cash received
+    Frontend->>Backend: PUT /api/admin/orders/:id/payment { paymentStatus: 'Paid' }
+    Backend->>DB: Update paymentStatus = 'Paid' and paidAt
+    DB-->>Backend: Payment recorded
     Backend-->>Frontend: HTTP 200 OK
-    Frontend-->>Student: Order marked Completed!
+    Frontend-->>Student: Order and payment status updated
 ```
 
 ---

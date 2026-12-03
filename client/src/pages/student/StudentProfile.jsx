@@ -45,7 +45,7 @@ const StudentProfile = () => {
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         {/* Profile Card Header */}
         <div className="p-6 bg-gradient-to-r from-orange-500 to-amber-500 text-white flex items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center font-black text-2xl text-white shadow-inner">
@@ -100,7 +100,7 @@ const StudentProfile = () => {
 
       {/* Canteen Stats */}
       <div className="grid grid-cols-2 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Completed Orders
           </span>
@@ -108,7 +108,7 @@ const StudentProfile = () => {
           <span className="text-[10px] text-slate-400">Collected at counter</span>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+        <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
             Total Spend
           </span>

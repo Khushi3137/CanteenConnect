@@ -24,10 +24,13 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // If token is expired/invalid, clear it if on a protected route
-      const currentPath = window.location.pathname;
-      if (currentPath !== '/login' && currentPath !== '/register') {
-        // We can let AuthContext handle redirect or state clean
+      const requestUrl = error.config?.url || '';
+      const isAuthAttempt =
+        requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
+
+      if (!isAuthAttempt) {
+        localStorage.removeItem('canteen_token');
+        localStorage.removeItem('canteen_user');
       }
     }
     return Promise.reject(error);

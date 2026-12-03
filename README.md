@@ -1,11 +1,12 @@
-# Campus Canteen Pre-Order Management System 🍽️
+﻿# Campus Canteen Pre-Order Management System
 
-> A clean, modern, and reliable Software Engineering & Project Management Capstone Web Application built with the **MERN Stack** (MongoDB, Express.js, React.js, Node.js) and styled with **Tailwind CSS**.
+**README updated: 3 December 2026**
 
----
+A full-stack campus canteen ordering application built with the MERN stack (MongoDB, Express.js, React, and Node.js) and Tailwind CSS. Students can browse the menu, manage a cart, place immediate or scheduled pickup orders, and follow order progress. Canteen staff can manage menu items, process orders, and record cash payments.
 
-## 📌 Project Overview
-The **Campus Canteen Pre-Order Management System** streamlines food ordering across college campuses. It allows students to browse today's menu, customize their cart, and pre-order food to avoid long lunch-hour queueing. Canteen administrators and kitchen staff can manage food dishes, toggle stock availability in real time, and progress orders step-by-step through kitchen preparation stages to counter pickup.
+## Project overview
+
+The system helps students avoid long canteen queues by placing an order before pickup. Staff can manage stock availability and move orders through the kitchen workflow. The application uses Cash on Pickup and does not collect card or bank details.
 
 ### Key Highlights
 - **Role-Based Workflows:** Dedicated portals for **Students** and **Canteen Administrators**.
@@ -14,250 +15,224 @@ The **Campus Canteen Pre-Order Management System** streamlines food ordering acr
 - **Strict Order Governance:** Order cancellation permitted strictly while in `Placed` status.
 - **Admin Kitchen Control:** Real-time analytics, instant dish availability toggles, and price management.
 - **Zero Fluff / Viva Ready:** Clean architecture without over-engineering; straightforward to demonstrate and defend in viva exams.
-- **Responsive UI:** Mobile‑first design with Tailwind CSS.
 
 ---
 
 ## 🚀 Tech Stack
 
 ### Frontend
-- **React.js 18** (SPA with Vite bundler)
-- **Tailwind CSS 3** (Responsive, modern styling)
-- **React Router DOM 6** (Client-side routing & route guards)
-- **Lucide React** (Clean, modern UI iconography)
-- **Axios** (HTTP client with JWT Bearer interceptor)
 
-### Backend
-- **Node.js** (Runtime environment)
-- **Express.js** (REST API framework)
-- **JSON Web Tokens (JWT)** (Stateless authorization)
-- **bcryptjs** (Salted password hashing)
-- **CORS & Dotenv** (Middleware & configuration management)
+- React 18 with Vite
+- Tailwind CSS 3
+- React Router DOM 6
+- Lucide React icons
+- Axios API client with JWT authorization
 
-### Database
-- **MongoDB** (NoSQL document database)
-- **Mongoose ODM** (Schema validation, relational references, embedded snapshots)
+### Backend and database
 
----
+- Node.js and Express.js
+- MongoDB with Mongoose
+- JSON Web Tokens and bcryptjs
+- Dotenv and CORS configuration
 
-## 📁 Project Structure
+## Project structure
 
 ```text
 campus-canteen/
-│
-├── client/                     # Frontend React + Vite + Tailwind application
-│   ├── public/                 # Static assets & favicon
-│   ├── src/
-│   │   ├── components/         # Reusable UI (Navbar, Footer, FoodCard, StatusBadge, etc.)
-│   │   ├── context/            # AuthContext (JWT session) & CartContext (persistent cart)
-│   │   ├── layouts/            # StudentLayout & AdminLayout (with staff sidebar)
-│   │   ├── pages/              # Login, Register
-│   │   │   ├── student/        # Dashboard, Menu, Cart, Checkout, Live Tracker, History, Profile
-│   │   │   └── admin/          # Dashboard, Manage Menu, Orders Management, Admin Profile
-│   │   ├── services/           # Axios API services (authService, foodService, orderService, etc.)
-│   │   ├── App.jsx             # Main Router configuration & Route Guards
-│   │   ├── main.jsx            # React root mount
-│   │   └── index.css           # Tailwind CSS directives & custom styles
-│   ├── index.html              # HTML shell with Google Fonts
-│   ├── tailwind.config.js      # Tailwind design system configuration
-│   ├── vite.config.js          # Vite configuration with /api backend proxy
-│   └── package.json
-│
-├── server/                     # Backend Node.js + Express API
-│   ├── config/
-│   │   └── db.js               # Mongoose MongoDB connection
-│   ├── controllers/            # Request handlers (auth, food, order, admin)
-│   ├── middleware/             # authMiddleware, adminMiddleware, errorHandler
-│   ├── models/                 # Mongoose schemas (User, FoodItem, Order)
-│   ├── routes/                 # Express REST endpoints (/auth, /food, /orders, /admin)
-│   ├── seed/
-│   │   └── seed.js             # Automated database population script
-│   ├── utils/                  # Unique Order ID generator
-│   ├── .env.example            # Environment variable template
-│   ├── package.json
-│   └── server.js               # Application entry point
-│
-├── docs/                       # Software Engineering & Project Management Artifacts
-│   ├── SRS.md                  # Software Requirements Specification
-│   ├── REQUIREMENTS.md         # Requirements matrix, user stories, acceptance criteria
-│   ├── USE_CASES.md            # Detailed student & admin use cases
-│   ├── ARCHITECTURE.md         # 3-tier architecture, sequence diagrams, tech justifications
-│   ├── DATABASE_DESIGN.md      # ER diagram, collection schemas, price snapshot logic
-│   ├── TEST_CASES.md           # 15 test cases with inputs and outcomes
-│   ├── PROJECT_PLAN.md         # 3-member team work allocation & Gantt chart
-│   ├── RISK_MANAGEMENT.md      # Project risk matrix and mitigation protocols
-│   └── CONTRIBUTION_TEMPLATE.md# Viva preparation notes and meeting log templates
-│
-├── .env.example                # Root environment variable template
-├── .gitignore                  # Git exclusions
-└── README.md                   # Comprehensive project documentation
+├── client/                     # React and Vite frontend
+│   ├── public/                 # Static assets and icons
+│   └── src/
+│       ├── components/         # Shared UI, analytics, badges, and dialogs
+│       ├── context/            # Authentication and persistent cart state
+│       ├── layouts/            # Student and admin layouts
+│       ├── pages/              # Student, admin, login, and registration pages
+│       ├── services/           # Axios API services
+│       └── utils/              # Client validation and order status helpers
+├── server/                     # Express REST API
+│   ├── config/                 # Database and environment configuration
+│   ├── controllers/             # Authentication, menu, order, and admin logic
+│   ├── middleware/              # Authentication, role checks, and errors
+│   ├── models/                  # User, food, and order schemas
+│   ├── routes/                  # API route definitions
+│   ├── seed/                    # Demo database seed script
+│   ├── tests/                   # Backend unit tests
+│   ├── utils/                   # Validation, pickup slots, and status rules
+│   ├── .env.example             # Safe server configuration template
+│   └── server.js                # API entry point
+├── docs/                        # Requirements, design, tests, and team records
+├── sample_data/                 # Demo account and seed instructions
+├── test-e2e.js                  # API end-to-end test script
+├── .gitignore
+└── README.md
 ```
 
----
+## Requirements
 
-## ⚡ Prerequisites
-Make sure you have installed on your machine:
-- **Node.js:** v18.0.0 or higher (Tested on Node v23)
-- **npm:** v9.0.0 or higher
-- **MongoDB:** A locally running MongoDB instance (default port `27017`) or a free [MongoDB Atlas](https://www.mongodb.com/atlas) connection URI.
+- Node.js 18 or later (development has also been run with Node.js 23)
+- npm 9 or later
+- MongoDB running locally on port `27017`, or a MongoDB Atlas connection URI
 
----
+## Installation and setup
 
-## 🛠️ Installation & Setup
+### 1. Get the project
 
-### Step 1: Clone or Navigate to Project
-```bash
+```powershell
 cd campus-canteen
 ```
 
-### Step 2: Configure Environment Variables
-Inside `server/`, create a `.env` file (a `.env.example` is provided):
-```env
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/campus_canteen
-JWT_SECRET=super_secret_jwt_key_campus_canteen_2026
-CLIENT_URL=http://localhost:5173
-NODE_ENV=development
-```
+### 2. Configure the backend
 
-### Step 3: Install Server Dependencies
-```bash
+From the project root, copy the safe template and edit the local configuration:
+
+```powershell
 cd server
-npm install
+Copy-Item .env.example .env
 ```
 
-### Step 4: Seed the Database
-Populate the database with the default Admin account, a sample Student, and 11 delicious food menu items:
-```bash
-npm run seed
-```
-> **Output:**
-> ```text
-> ✓ Admin created: admin@example.com
-> ✓ Student created: student@example.com
-> ✓ 11 food items created successfully
-> ✓ 3 sample orders created for demo & test verification
-> ```
+Set `MONGO_URI` to your local database or Atlas connection string and set a private `JWT_SECRET` in `server/.env`. Do not commit or share `server/.env`.
 
-### Step 5: Install Client Dependencies
-Open a second terminal window or navigate to the `client/` folder:
-```bash
-cd ../client
-npm install
+Install server dependencies:
+
+```powershell
+npm.cmd install
 ```
 
----
+### 3. Initialize the demo database
 
-## ▶️ Running the Application
+From the `server` folder:
 
-### 1. Start the Backend Server
-In the `server/` directory:
-```bash
-npm run dev
-# OR: npm start
+```powershell
+npm.cmd run seed
 ```
-- Server starts at: `http://localhost:5000`
-- API Health Check: `http://localhost:5000/api/health`
 
-### 2. Start the Frontend Client
-In the `client/` directory:
-```bash
-npm run dev
+**Warning:** The seed script deletes existing users, menu items, and orders in the database selected by `MONGO_URI`, then creates demo data. Use a development database and back up anything you need first.
+
+The script creates a demo admin, a demo student, 11 menu items, and 3 sample orders. Demo login details are in [sample_data/demo_accounts.txt](sample_data/demo_accounts.txt).
+
+### 4. Install client dependencies
+
+Open a second terminal at the project root:
+
+```powershell
+cd client
+npm.cmd install
 ```
-- Client launches at: `http://localhost:5173`
 
----
+### 5. Run the application
 
-## 🔑 Default Login Credentials
+In the first terminal, from `server/`:
 
-For quick evaluation and viva demonstrations, the login screen includes **one-click auto-fill buttons**:
+```powershell
+npm.cmd run dev
+```
 
-| Role | Email Address | Password | Permissions |
-|---|---|---|---|
-| **Canteen Admin** | `admin@example.com` | `Admin@123` | Full menu CRUD, kitchen workflow order management, analytics |
-| **Sample Student** | `student@example.com` | `Student@123` | Menu browse, cart, checkout, live order tracking, history |
+In the second terminal, from `client/`:
 
-> *Tip: You can also register a brand-new student account directly on the `/register` page.*
+```powershell
+npm.cmd run dev
+```
 
----
+Open [http://localhost:5173](http://localhost:5173). The backend health endpoint is [http://localhost:5000/api/health](http://localhost:5000/api/health). Vite forwards `/api` requests to the backend on port 5000.
 
-## 🔄 End-to-End Demonstration Walkthrough (Viva Flow)
+On Windows PowerShell, use `npm.cmd` if the `npm` command is blocked by the script execution policy.
 
-Follow this sequence to demonstrate the complete full-stack flow:
+## Demo accounts
 
-1. **Student Login & Menu:**
-   - Log in as Student (`student@example.com` / `Student@123`).
-   - Browse the Menu at `/menu`. Filter by `"Snacks"`, search for `"Burger"`.
-   - Add **Crispy Veg Burger** (₹70) and **Chilled Cold Coffee** (₹50) to cart.
-2. **Checkout & Order Creation:**
-   - Go to Cart (`/cart`) and click **"Proceed to Checkout"**.
-   - Enter cooking note: *"Less ice in coffee"*.
-   - Click **"Confirm & Place Order"**.
-   - Note the generated unique Order ID (e.g., `ORD-20261001-XXXX`).
-   - Status is initially **`Placed`**.
-3. **Admin Kitchen Processing:**
-   - In another browser tab/window or incognito, log in as Admin (`admin@example.com` / `Admin@123`).
-   - Open **Admin Orders** (`/admin/orders`).
-   - Locate the student's new order.
-   - Click **Accept** → status changes to `Accepted`.
-   - Click **Start Cooking** → status changes to `Preparing`.
-   - Click **Ready for Pickup** → status changes to `Ready for Pickup`.
-4. **Student Live Pickup Notification:**
-   - Return to the Student portal at `/student/current-order`.
-   - The visual stepper shows **`Ready for Pickup`** with an alert to collect at Counter #2.
-5. **Counter Handoff & Cash Collection:**
-   - In Admin portal, click **Mark Completed (Paid)**.
-   - Payment status changes from `Pending` to `Paid`, and order status becomes `Completed`.
-   - Admin Dashboard stats increment today's cash revenue!
+The seed script creates these development-only accounts:
 
----
+| Role | Email | Password |
+|---|---|---|
+| Canteen admin | `admin@example.com` | `Admin@123` |
+| Student | `student@example.com` | `Student@123` |
 
-## 📡 REST API Reference
+Do not reuse these credentials for real accounts or production systems.
 
-### Authentication Routes (`/api/auth`)
-- `POST /api/auth/register` — Register a student account
-- `POST /api/auth/login` — Authenticate user and obtain JWT token
-- `GET /api/auth/me` — Retrieve logged-in profile *(Protected)*
+## End-to-end demonstration walkthrough
 
-### Food Menu Routes (`/api/food`)
-- `GET /api/food` — Public list with search (`?search=...`), category (`?category=...`), and availability (`?available=true`)
-- `GET /api/food/:id` — Retrieve single food item details
-- `POST /api/food` — Create new menu item *(Admin only)*
-- `PUT /api/food/:id` — Update food details or toggle stock *(Admin only)*
-- `DELETE /api/food/:id` — Remove item from menu *(Admin only)*
+1. Sign in as the student and browse the menu. Try a category filter and search for `Burger`.
+2. Add items such as Crispy Veg Burger and Chilled Cold Coffee to the cart.
+3. At checkout, choose immediate preparation or select a scheduled pickup slot. Add an optional cooking note and place the order.
+4. Sign in as admin in another browser session and open **Admin Orders**.
+5. Accept or reject the new order. For accepted orders, move it to `Preparing`, then `Ready for Pickup`.
+6. Check the student's current-order page for the updated status.
+7. At the counter, mark the order `Completed`, then record cash payment separately as `Paid`.
+8. Review the admin dashboard's order and confirmed-revenue summaries.
 
-### Order Routes (`/api/orders`)
-- `POST /api/orders` — Place order with items and notes *(Student)*
-- `GET /api/orders/my-orders` — View logged-in student's order history *(Student)*
-- `GET /api/orders/:id` — View details of a specific order *(Owner or Admin)*
-- `PUT /api/orders/:id/cancel` — Cancel order *(Allowed strictly while in `Placed` status)*
+New order IDs follow the `ORD-YYYYMMDD-XXXX` pattern. The exact date and suffix are generated by the server.
 
-### Admin Management Routes (`/api/admin`)
-- `GET /api/admin/dashboard` — Fetch operational metrics and today's revenue *(Admin only)*
-- `GET /api/admin/orders` — Retrieve all campus orders with search and status filters *(Admin only)*
-- `PUT /api/admin/orders/:id/status` — Transition order status (`Placed` → `Completed`) *(Admin only)*
+## REST API reference
 
----
+Authenticated routes require a valid JWT. Admin routes require an admin account.
 
-## 🖼️ Screenshots Section Placeholder
+### Authentication (`/api/auth`)
 
-| Screen | Description |
+- `POST /api/auth/register` - Register a student account
+- `POST /api/auth/login` - Sign in and receive a JWT
+- `GET /api/auth/me` - Get the signed-in user's profile
+
+### Menu (`/api/food`)
+
+- `GET /api/food` - Browse menu; supports `search`, `category`, and `available` filters
+- `GET /api/food/:id` - Get one menu item
+- `POST /api/food` - Add a menu item (admin)
+- `PUT /api/food/:id` - Edit an item or its availability (admin)
+- `DELETE /api/food/:id` - Remove a menu item (admin)
+
+### Orders (`/api/orders`)
+
+- `GET /api/orders/pickup-slots` - Get available scheduled slots (signed-in user)
+- `POST /api/orders` - Place an immediate or scheduled order (student)
+- `GET /api/orders/my-orders` - List the student's orders
+- `GET /api/orders/:id` - Get order details (owner or admin)
+- `PUT /api/orders/:id/cancel` - Cancel an order while it is `Placed` (student)
+
+### Admin (`/api/admin`)
+
+- `GET /api/admin/dashboard` - Get dashboard analytics and date-range summaries
+- `GET /api/admin/orders` - List and filter orders
+- `PUT /api/admin/orders/:id/status` - Update a valid order status
+- `PUT /api/admin/orders/:id/payment` - Record cash payment separately
+
+## Tests and production build
+
+Run backend unit tests from `server/`:
+
+```powershell
+npm.cmd test
+```
+
+Run the client production build from `client/`:
+
+```powershell
+npm.cmd run build
+```
+
+The API end-to-end script targets `http://localhost:5000/api` by default and requires the backend and database to be available. Run it from the project root against a development/test database because it creates and updates records:
+
+```powershell
+node test-e2e.js
+```
+
+See [docs/TEST_CASES.md](docs/TEST_CASES.md) for test cases and recorded results.
+
+## Screenshots
+
+Add current screenshots of the final running version before using this README for a public project presentation. Useful views include:
+
+| Screen | What to show |
 |---|---|
-| **Student Dashboard** | *Clean welcome hero, active order highlight card, and popular canteen picks* |
-| **Menu & Filter View** | *Category pills (Snacks, Meals, Beverages), search debounce, availability toggles* |
-| **Interactive Cart** | *Itemized quantity adjusters, subsidized fee breakdown, cash pickup summary* |
-| **Live Order Stepper** | *5-step visual timeline tracking order from placement to counter pickup* |
-| **Admin Kitchen Dashboard** | *KPI cards for orders today, in-cooking count, ready count, and cash revenue* |
-| **Menu CRUD Console** | *Instant availability toggle buttons, dish modal editor, and delete protections* |
-
----
+| Student dashboard | Welcome view and active order summary |
+| Menu | Search, category filters, and sold-out items |
+| Checkout | Immediate and scheduled pickup choices |
+| Order tracker | Preparation progress and pickup status |
+| Admin dashboard | Date-range analytics and confirmed revenue |
+| Admin orders and menu | Order actions, payment action, and stock controls |
 
 ## 🔮 Future Enhancements
 - **SMS / Push Notifications:** Notify students via WebPush API when food is ready.
 - **Counter QR Code Scanner:** Student presents a digital QR on pickup for instant validation.
 - **Kitchen Display System (KDS):** Large-screen kitchen view with auto-sound alerts on new incoming orders.
 - **Daily Specials & Combos:** Time-based menus (e.g. Breakfast available only before 11:00 AM).
-- **Analytics Dashboard:** Visualize sales and order trends.
 
 ---
 

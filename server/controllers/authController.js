@@ -1,13 +1,16 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
+const { getRequiredEnv } = require('../config/env');
+const {
+  isNonEmptyString,
+  isValidEmail,
+  isValidPassword,
+} = require('../utils/validators');
 
 // Helper to generate JWT token
 const generateToken = (id, role) => {
-  return jwt.sign(
-    { id, role },
-    process.env.JWT_SECRET || 'super_secret_jwt_key_campus_canteen_2026',
-    { expiresIn: '7d' }
-  );
+  const jwtSecret = getRequiredEnv('JWT_SECRET');
+  return jwt.sign({ id, role }, jwtSecret, { expiresIn: '7d' });
 };
 
 // @desc    Register a new student
@@ -15,31 +18,54 @@ const generateToken = (id, role) => {
 // @access  Public
 const registerUser = async (req, res, next) => {
   try {
-    const { name, email, password, studentId } = req.body;
+    const { name, email, password, studentId } = req.body || {};
 
-    if (!name || !email || !password || !studentId) {
+    if (
+      !isNonEmptyString(name) ||
+      !isNonEmptyString(email) ||
+      typeof password !== 'string' ||
+      !password ||
+      !isNonEmptyString(studentId)
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Please provide name, email, password, and student ID',
       });
     }
 
-    if (password.length < 6) {
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 50) {
       return res.status(400).json({
         success: false,
-        message: 'Password must be at least 6 characters long',
+        message: 'Name must be between 2 and 50 characters',
       });
     }
 
-    const emailRegex = /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/;
-    if (!emailRegex.test(email)) {
+    const trimmedStudentId = studentId.trim();
+    if (trimmedStudentId.length < 2 || trimmedStudentId.length > 30) {
+      return res.status(400).json({
+        success: false,
+        message: 'Student ID must be between 2 and 30 characters',
+      });
+    }
+
+    if (!isValidEmail(email)) {
       return res.status(400).json({
         success: false,
         message: 'Please provide a valid email address',
       });
     }
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    if (!isValidPassword(password)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          'Password must be 6-100 characters long and include at least one letter and one number',
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(400).json({
         success: false,
@@ -47,11 +73,12 @@ const registerUser = async (req, res, next) => {
       });
     }
 
+    // Never trust role from request body; public registration always creates a student
     const user = await User.create({
-      name: name.trim(),
-      email: email.toLowerCase().trim(),
+      name: trimmedName,
+      email: normalizedEmail,
       password,
-      studentId: studentId.trim(),
+      studentId: trimmedStudentId,
       role: 'student',
     });
 
@@ -80,12 +107,23 @@ const registerUser = async (req, res, next) => {
 // @access  Public
 const loginUser = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (
+      !isNonEmptyString(email) ||
+      typeof password !== 'string' ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Please provide email and password',
+      });
+    }
+
+    if (!isValidEmail(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email address',
       });
     }
 
@@ -131,6 +169,12 @@ const loginUser = async (req, res, next) => {
 const getMe = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id).select('-password');
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
     res.status(200).json({
       success: true,
       user,

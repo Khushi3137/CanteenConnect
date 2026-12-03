@@ -1,52 +1,81 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Search, 
-  Filter, 
   Utensils, 
   X, 
   ShoppingBag, 
   Plus, 
   Minus,
-  Sparkles,
-  CheckCircle2,
+  RefreshCw,
   AlertCircle
 } from 'lucide-react';
 import { foodService } from '../../services/foodService';
 import { useCart } from '../../context/CartContext';
 import FoodCard from '../../components/FoodCard';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import { MAX_ORDER_QUANTITY } from '../../utils/validators';
 
 const categories = ['All', 'Snacks', 'Meals', 'Beverages', 'Desserts', 'Breakfast'];
 
 const MenuPage = () => {
   const [foods, setFoods] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [availabilityFilter, setAvailabilityFilter] = useState('All'); // 'All' | 'true' | 'false'
   const [selectedFood, setSelectedFood] = useState(null); // For detail modal
   const [modalQty, setModalQty] = useState(1);
+  const [errorMessage, setErrorMessage] = useState('');
 
-  const { addToCart, cartItems } = useCart();
+  const { addToCart, cartItems, removeFromCart } = useCart();
 
-  const fetchFoods = async () => {
-    setLoading(true);
-    try {
-      const params = {};
-      if (searchTerm.trim()) params.search = searchTerm.trim();
-      if (selectedCategory !== 'All') params.category = selectedCategory;
-      if (availabilityFilter !== 'All') params.available = availabilityFilter;
+  const fetchFoods = useCallback(
+    async ({ silent = false, isManual = false } = {}) => {
+      if (!silent) setLoading(true);
+      if (isManual) setRefreshing(true);
+      try {
+        const params = {};
+        if (searchTerm.trim()) params.search = searchTerm.trim();
+        if (selectedCategory !== 'All') params.category = selectedCategory;
+        if (availabilityFilter !== 'All') params.available = availabilityFilter;
 
-      const res = await foodService.getFoodItems(params);
-      if (res.success) {
-        setFoods(res.data);
+        const res = await foodService.getFoodItems(params);
+        if (res.success) {
+          setFoods(res.data);
+          setErrorMessage('');
+
+          // Keep open food detail modal synced with latest availability & price
+          setSelectedFood((prev) => {
+            if (!prev) return null;
+            return res.data.find((f) => f._id === prev._id) || prev;
+          });
+
+          // If any item currently in cart is reported as Sold Out in this menu response,
+          // remove it cleanly so student cannot keep unavailable items in cart.
+          const soldOutInCart = res.data.filter(
+            (f) => !f.available && cartItems.some((c) => c._id === f._id)
+          );
+          if (soldOutInCart.length > 0) {
+            soldOutInCart.forEach((f) => removeFromCart(f._id));
+            const names = soldOutInCart.map((f) => f.name).join(', ');
+            setErrorMessage(
+              `${names} ${soldOutInCart.length === 1 ? 'just sold out and was' : 'just sold out and were'} removed from your cart.`
+            );
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch food items:', err);
+        if (!silent) {
+          setErrorMessage('Could not load menu items. Please try refreshing.');
+        }
+      } finally {
+        if (!silent) setLoading(false);
+        if (isManual) setRefreshing(false);
       }
-    } catch (err) {
-      console.error('Failed to fetch food items:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [searchTerm, selectedCategory, availabilityFilter, cartItems, removeFromCart]
+  );
 
   useEffect(() => {
     // Debounce search/filter
@@ -55,6 +84,14 @@ const MenuPage = () => {
     }, 250);
     return () => clearTimeout(timeout);
   }, [searchTerm, selectedCategory, availabilityFilter]);
+
+  useEffect(() => {
+    // Auto-refresh menu availability every 15s using the existing polling pattern
+    const interval = setInterval(() => {
+      fetchFoods({ silent: true });
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [fetchFoods]);
 
   const handleOpenModal = (food) => {
     setSelectedFood(food);
@@ -69,7 +106,11 @@ const MenuPage = () => {
 
   const handleModalAddToCart = () => {
     if (selectedFood && selectedFood.available) {
-      addToCart(selectedFood, modalQty);
+      const added = addToCart(selectedFood, modalQty);
+      if (!added) {
+        setErrorMessage(`"${selectedFood.name}" is currently unavailable and cannot be added to your cart.`);
+        return;
+      }
       handleCloseModal();
     }
   };
@@ -77,7 +118,7 @@ const MenuPage = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Canteen Food Menu 🍽️
@@ -86,10 +127,36 @@ const MenuPage = () => {
             Browse today's freshly prepared food items and order ahead for counter pickup
           </p>
         </div>
+
+        <button
+          type="button"
+          onClick={() => fetchFoods({ silent: true, isManual: true })}
+          disabled={refreshing}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-xs font-bold shadow-sm transition self-start sm:self-auto"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-orange-600' : ''}`} />
+          <span>{refreshing ? 'Refreshing...' : 'Refresh Menu'}</span>
+        </button>
       </div>
 
+      {errorMessage && (
+        <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl flex items-center justify-between gap-3 text-rose-800 text-xs font-medium">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setErrorMessage('')}
+            className="font-bold text-rose-700 hover:text-rose-900"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Filter and Search Controls */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search Bar */}
           <div className="relative flex-1">
@@ -117,7 +184,7 @@ const MenuPage = () => {
               onClick={() => setAvailabilityFilter('All')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 availabilityFilter === 'All'
-                  ? 'bg-white text-slate-900 shadow-xs'
+                  ? 'bg-white text-slate-900 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
@@ -127,11 +194,21 @@ const MenuPage = () => {
               onClick={() => setAvailabilityFilter('true')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                 availabilityFilter === 'true'
-                  ? 'bg-white text-emerald-700 shadow-xs'
+                  ? 'bg-white text-emerald-700 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               Available Now
+            </button>
+            <button
+              onClick={() => setAvailabilityFilter('false')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                availabilityFilter === 'false'
+                  ? 'bg-white text-rose-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Sold Out
             </button>
           </div>
         </div>
@@ -158,7 +235,7 @@ const MenuPage = () => {
       {loading ? (
         <LoadingSpinner message="Fetching canteen delicacies..." />
       ) : foods.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto shadow-xs">
+        <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center max-w-lg mx-auto shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center mx-auto mb-4">
             <Utensils className="w-8 h-8" />
           </div>
@@ -172,7 +249,7 @@ const MenuPage = () => {
               setSelectedCategory('All');
               setAvailabilityFilter('All');
             }}
-            className="mt-4 px-4 py-2 bg-orange-600 text-white font-bold text-xs rounded-xl shadow-xs hover:bg-orange-700 transition"
+            className="mt-4 px-4 py-2 bg-orange-600 text-white font-bold text-xs rounded-xl shadow-sm hover:bg-orange-700 transition"
           >
             Reset Filters
           </button>
@@ -191,7 +268,7 @@ const MenuPage = () => {
 
       {/* Food Details Modal */}
       {selectedFood && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="relative bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
             {/* Modal Image */}
             <div className="relative h-60 w-full bg-slate-100">
@@ -261,7 +338,7 @@ const MenuPage = () => {
                   <div className="flex items-center bg-slate-100 rounded-xl p-1">
                     <button
                       onClick={() => setModalQty(Math.max(1, modalQty - 1))}
-                      className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-xs transition"
+                      className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-sm transition"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
@@ -269,8 +346,9 @@ const MenuPage = () => {
                       {modalQty}
                     </span>
                     <button
-                      onClick={() => setModalQty(modalQty + 1)}
-                      className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-xs transition"
+                      onClick={() => setModalQty(Math.min(MAX_ORDER_QUANTITY, modalQty + 1))}
+                      disabled={modalQty >= MAX_ORDER_QUANTITY}
+                      className="w-8 h-8 rounded-lg bg-white text-slate-700 flex items-center justify-center hover:bg-slate-50 shadow-sm transition disabled:opacity-40"
                     >
                       <Plus className="w-4 h-4" />
                     </button>

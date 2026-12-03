@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { UtensilsCrossed, Lock, Mail, ArrowRight, AlertCircle, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { isValidEmail } from '../utils/validators';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -17,15 +18,22 @@ const Login = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setLocalError('');
 
-    if (!email || !password) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
       setLocalError('Please enter both email and password.');
       return;
     }
 
+    if (!isValidEmail(trimmedEmail)) {
+      setLocalError('Please enter a valid email address.');
+      return;
+    }
+
     setIsSubmitting(true);
-    const result = await login(email, password);
+    const result = await login(trimmedEmail, password);
     setIsSubmitting(false);
 
     if (result.success) {
@@ -43,6 +51,7 @@ const Login = () => {
 
   // Quick Viva Demo credentials autofill
   const fillCredentials = (role) => {
+    setLocalError('');
     if (role === 'admin') {
       setEmail('admin@example.com');
       setPassword('Admin@123');
@@ -101,12 +110,12 @@ const Login = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Email Address
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Mail className="w-4 h-4" />
                 </div>
@@ -114,7 +123,10 @@ const Login = () => {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (localError) setLocalError('');
+                  }}
                   placeholder="student@example.com"
                   className="block w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
                 />
@@ -125,7 +137,7 @@ const Login = () => {
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Password
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Lock className="w-4 h-4" />
                 </div>
@@ -133,7 +145,10 @@ const Login = () => {
                   type="password"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (localError) setLocalError('');
+                  }}
                   placeholder="••••••••"
                   className="block w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
                 />

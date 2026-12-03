@@ -117,7 +117,14 @@ Tracks pre-orders from placement to physical handoff at the counter.
 | `orderStatus`| String | Enum: 7 states | `Placed`, `Accepted`, `Preparing`, `Ready for Pickup`, `Completed`, `Cancelled`, `Rejected` |
 | `paymentMethod`| String | Default `'Cash on Pickup'` | Payment mode |
 | `paymentStatus`| String | Enum: `['Pending', 'Paid']`| Cash collection status |
+| `paidAt` | Date | Optional | Time the payment was confirmed |
+| `paymentConfirmedBy` | ObjectId | Optional, Ref `User` | Admin who confirmed payment |
+| `pickupType` | String | Enum: `Immediate`, `Scheduled` | Selected preparation/pickup mode |
+| `scheduledPickupTime` | Date | Optional | Selected scheduled pickup time |
+| `pickupTimeLabel` | String | Default `Immediate Preparation` | Display label for pickup choice |
 | `notes` | String | Optional | Student preparation instructions |
+| `statusReason` | String | Optional | Reason attached to cancellation or rejection |
+| `statusHistory` | Array | Defaults to empty | Status changes and their timestamps/actors |
 | `createdAt` | Date | Timestamp | Order timestamp |
 | `updatedAt` | Date | Timestamp | Last status update timestamp |
 

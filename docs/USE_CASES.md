@@ -61,12 +61,13 @@
 - **Main Success Scenario:**
   1. Student navigates to `/cart` and clicks "Proceed to Checkout".
   2. Student reviews itemized prices and enters optional preparation notes.
-  3. Student submits order.
-  4. System validates availability of each item in the database.
-  5. System generates unique Order ID (`ORD-YYYYMMDD-XXXX`), sets status to `Placed`, payment method to `Cash on Pickup`, and payment status to `Pending`.
-  6. Cart is cleared; student is navigated to the Live Order tracking screen.
+  3. Student chooses immediate preparation or an available scheduled pickup slot.
+  4. Student submits order.
+  5. System validates availability of each item in the database.
+  6. System generates unique Order ID (`ORD-YYYYMMDD-XXXX`), sets status to `Placed`, payment method to `Cash on Pickup`, and payment status to `Pending`.
+  7. Cart is cleared; student is navigated to the Live Order tracking screen.
 - **Alternate Flows:**
-  - *4a. Item went out of stock before submission:* System aborts order and returns HTTP 400 with error message naming the unavailable item.
+  - *5a. Item went out of stock before submission:* System aborts order and returns HTTP 400 with error message naming the unavailable item.
 
 #### UC-STU-06: Track Live Order Status
 - **Primary Actor:** Student
@@ -142,5 +143,6 @@
      - `Accepted` → `Preparing`
      - `Preparing` → `Ready for Pickup`
      - `Ready for Pickup` → `Completed`
-  2. When transitioned to `Completed`, system marks `paymentStatus = "Paid"` automatically.
-  3. Student tracker reflects new stage upon refresh or periodic polling.
+  2. Completing the order leaves payment status as `Pending`.
+  3. After collecting cash, the admin uses the separate payment action to mark the payment `Paid`.
+  4. Student tracker reflects order progress upon refresh or periodic polling.

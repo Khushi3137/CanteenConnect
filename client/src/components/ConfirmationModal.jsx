@@ -8,8 +8,10 @@ const ConfirmationModal = ({
   confirmText = 'Confirm',
   cancelText = 'Cancel',
   isDanger = false,
+  isLoading = false,
   onConfirm,
   onCancel,
+  children,
 }) => {
   if (!isOpen) return null;
 
@@ -18,7 +20,8 @@ const ConfirmationModal = ({
       <div className="relative bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-in fade-in zoom-in-95 duration-200">
         <button
           onClick={onCancel}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition"
+          disabled={isLoading}
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition disabled:opacity-50"
         >
           <X className="w-5 h-5" />
         </button>
@@ -37,24 +40,28 @@ const ConfirmationModal = ({
           </div>
         </div>
 
+        {children && <div className="mt-4">{children}</div>}
+
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+            disabled={isLoading}
+            className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition disabled:opacity-50"
           >
             {cancelText}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-sm transition ${
+            disabled={isLoading}
+            className={`px-4 py-2 text-sm font-semibold text-white rounded-lg shadow-sm transition disabled:opacity-50 ${
               isDanger
                 ? 'bg-red-600 hover:bg-red-700'
                 : 'bg-orange-600 hover:bg-orange-700'
             }`}
           >
-            {confirmText}
+            {isLoading ? 'Processing...' : confirmText}
           </button>
         </div>
       </div>

@@ -38,11 +38,13 @@ Modernizing the campus dining workflow via a web-based pre-ordering portal elimi
 - **Role-based Authentication:** Secure JWT authentication and bcrypt password hashing for Student and Admin roles.
 - **Menu Catalog & Categorization:** Filterable food catalog across Snacks, Meals, Beverages, Desserts, and Breakfast.
 - **Search & Availability Filtering:** Real-time search by food name/description and live in-stock/sold-out status indicators.
-- **Shopping Cart Management:** Session-persistent cart with quantity adjustments and dynamic total computation.
+- **Shopping Cart Management:** Browser localStorage-persistent cart with quantity adjustments and dynamic total computation.
 - **Pre-Order Placement:** Generation of unique human-readable Order IDs (`ORD-YYYYMMDD-XXXX`), order persistence, and status tracking.
 - **Live Status Tracking:** Real-time visual pipeline showing order progress from kitchen receipt to pickup.
 - **Controlled Order Cancellation:** Order cancellation permitted strictly while status remains `Placed`.
 - **Admin Kitchen Dashboard:** Real-time operational metrics (orders today, pending, in preparation, ready, completed, revenue).
+- **Scheduled Pickup:** Students can choose immediate preparation or a valid scheduled pickup slot.
+- **Cash Payment Confirmation:** Admins record cash as paid separately after collecting it; completing an order alone leaves payment pending.
 - **Menu Item CRUD:** Complete administrative management of dishes, prices, descriptions, and availability.
 
 #### 5.2 Out-of-Scope (Features Excluded)
@@ -89,6 +91,8 @@ Modernizing the campus dining workflow via a web-based pre-ordering portal elimi
 - **FR10 (Admin):** Admins shall view dashboard analytics including daily orders, active kitchen counts, and revenue.
 - **FR11 (Admin):** Admins shall update order stages: `Placed` → `Accepted` → `Preparing` → `Ready for Pickup` → `Completed`.
 - **FR12 (Admin Menu):** Admins shall create, update, delete, and toggle availability of any menu item.
+- **FR13 (Scheduled Pickup):** Students shall select immediate preparation or a valid scheduled pickup slot during checkout.
+- **FR14 (Cash Payment):** Admins shall record cash payment separately from order completion, including payment time and confirming admin.
 
 ---
 

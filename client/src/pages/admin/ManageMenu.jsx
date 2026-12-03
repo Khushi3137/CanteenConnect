@@ -24,6 +24,7 @@ const ManageMenu = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [availabilityFilter, setAvailabilityFilter] = useState('All'); // 'All' | 'true' | 'false'
   
   // Modal states
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
@@ -32,6 +33,8 @@ const ManageMenu = () => {
   // Delete modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [foodToDelete, setFoodToDelete] = useState(null);
+  const [togglingId, setTogglingId] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const [notification, setNotification] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -44,6 +47,9 @@ const ManageMenu = () => {
       }
     } catch (err) {
       console.error('Failed to fetch food items:', err);
+      setErrorMessage(
+        err.response?.data?.message || 'Failed to load canteen menu items.'
+      );
     } finally {
       setLoading(false);
     }
@@ -54,6 +60,7 @@ const ManageMenu = () => {
   }, []);
 
   const handleCreateOrUpdate = async (formData) => {
+    setErrorMessage('');
     if (editingFood) {
       // Update
       const res = await foodService.updateFoodItem(editingFood._id, formData);
@@ -74,6 +81,9 @@ const ManageMenu = () => {
   };
 
   const handleToggleAvailability = async (food) => {
+    if (togglingId) return;
+    setTogglingId(food._id);
+    setErrorMessage('');
     try {
       const res = await foodService.updateFoodItem(food._id, {
         available: !food.available,
@@ -81,10 +91,14 @@ const ManageMenu = () => {
       if (res.success) {
         setNotification(`"${food.name}" is now ${!food.available ? 'Available' : 'Sold Out'}.`);
         setTimeout(() => setNotification(''), 3000);
-        fetchFoods();
+        await fetchFoods();
       }
     } catch (err) {
-      setErrorMessage('Could not update availability.');
+      setErrorMessage(
+        err.response?.data?.message || 'Could not update availability.'
+      );
+    } finally {
+      setTogglingId(null);
     }
   };
 
@@ -94,7 +108,9 @@ const ManageMenu = () => {
   };
 
   const handleConfirmDelete = async () => {
-    if (!foodToDelete) return;
+    if (!foodToDelete || deleting) return;
+    setDeleting(true);
+    setErrorMessage('');
     try {
       const res = await foodService.deleteFoodItem(foodToDelete._id);
       if (res.success) {
@@ -102,20 +118,25 @@ const ManageMenu = () => {
         setTimeout(() => setNotification(''), 3000);
         setIsDeleteModalOpen(false);
         setFoodToDelete(null);
-        fetchFoods();
+        await fetchFoods();
       }
     } catch (err) {
-      setErrorMessage('Failed to delete item.');
+      setErrorMessage(err.response?.data?.message || 'Failed to delete item.');
       setIsDeleteModalOpen(false);
+    } finally {
+      setDeleting(false);
     }
   };
 
   const filteredFoods = foods.filter((food) => {
     const matchesCategory = selectedCategory === 'All' || food.category === selectedCategory;
+    const matchesAvailability =
+      availabilityFilter === 'All' ||
+      (availabilityFilter === 'true' ? food.available : !food.available);
     const matchesSearch =
       food.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       food.description.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
+    return matchesCategory && matchesAvailability && matchesSearch;
   });
 
   if (loading) {
@@ -159,26 +180,64 @@ const ManageMenu = () => {
       )}
 
       {/* Filter and Search */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row gap-3 items-center justify-between">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search items by name or description..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
-          />
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+        <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div className="relative w-full sm:w-80">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              placeholder="Search items by name or description..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500 transition"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0">
+            <button
+              type="button"
+              onClick={() => setAvailabilityFilter('All')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                availabilityFilter === 'All'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              All ({foods.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setAvailabilityFilter('true')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                availabilityFilter === 'true'
+                  ? 'bg-white text-emerald-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Available ({foods.filter((f) => f.available).length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setAvailabilityFilter('false')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+                availabilityFilter === 'false'
+                  ? 'bg-white text-rose-700 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Sold Out ({foods.filter((f) => !f.available).length})
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition cursor-pointer ${
                 selectedCategory === cat
-                  ? 'bg-orange-600 text-white shadow-xs'
+                  ? 'bg-orange-600 text-white shadow-sm'
                   : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
               }`}
             >
@@ -189,7 +248,7 @@ const ManageMenu = () => {
       </div>
 
       {/* Food Items Table */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         {filteredFoods.length === 0 ? (
           <div className="p-12 text-center text-slate-400 text-xs">
             No food items found matching your filters.
@@ -251,8 +310,10 @@ const ManageMenu = () => {
 
                     <td className="py-3.5 px-4 whitespace-nowrap">
                       <button
+                        type="button"
+                        disabled={togglingId === food._id}
                         onClick={() => handleToggleAvailability(food)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer disabled:opacity-50 ${
                           food.available
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                             : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100'
@@ -316,6 +377,7 @@ const ManageMenu = () => {
         confirmText="Yes, Delete"
         cancelText="Cancel"
         isDanger={true}
+        isLoading={deleting}
         onConfirm={handleConfirmDelete}
         onCancel={() => {
           setIsDeleteModalOpen(false);

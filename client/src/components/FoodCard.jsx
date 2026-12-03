@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus, Minus, ShoppingBag, Utensils, Check } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { MAX_ORDER_QUANTITY } from '../utils/validators';
 
 const FoodCard = ({ food, onSelect }) => {
   const { cartItems, addToCart, updateQuantity } = useCart();
@@ -107,8 +108,9 @@ const FoodCard = ({ food, onSelect }) => {
                 </span>
                 <button
                   type="button"
+                  disabled={quantityInCart >= MAX_ORDER_QUANTITY}
                   onClick={handleIncrease}
-                  className="w-7 h-7 flex items-center justify-center text-orange-600 hover:bg-orange-100 rounded-lg transition"
+                  className="w-7 h-7 flex items-center justify-center text-orange-600 hover:bg-orange-100 rounded-lg transition disabled:opacity-40"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -124,9 +126,13 @@ const FoodCard = ({ food, onSelect }) => {
               </button>
             )
           ) : (
-            <span className="text-xs font-medium text-slate-400 bg-slate-100 px-3 py-1.5 rounded-lg">
-              Currently Unavailable
-            </span>
+            <button
+              type="button"
+              disabled
+              className="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg cursor-not-allowed"
+            >
+              Sold Out
+            </button>
           )}
         </div>
       </div>

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UtensilsCrossed, Lock, Mail, User, IdCard, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { UtensilsCrossed, Lock, Mail, User, IdCard, ArrowRight, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { isValidEmail, isValidPassword } from '../utils/validators';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -22,21 +23,43 @@ const Register = () => {
       ...prev,
       [e.target.name]: e.target.value,
     }));
+    if (localError) setLocalError('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setLocalError('');
 
     const { name, email, password, confirmPassword, studentId } = formData;
+    const trimmedName = name.trim();
+    const trimmedStudentId = studentId.trim();
+    const trimmedEmail = email.trim();
 
-    if (!name || !email || !password || !studentId) {
+    if (!trimmedName || !trimmedEmail || !password || !trimmedStudentId) {
       setLocalError('All fields are required.');
       return;
     }
 
-    if (password.length < 6) {
-      setLocalError('Password must be at least 6 characters long.');
+    if (trimmedName.length < 2 || trimmedName.length > 50) {
+      setLocalError('Full name must be between 2 and 50 characters.');
+      return;
+    }
+
+    if (trimmedStudentId.length < 2 || trimmedStudentId.length > 30) {
+      setLocalError('Student ID must be between 2 and 30 characters.');
+      return;
+    }
+
+    if (!isValidEmail(trimmedEmail)) {
+      setLocalError('Please enter a valid email address.');
+      return;
+    }
+
+    if (!isValidPassword(password)) {
+      setLocalError(
+        'Password must be 6-100 characters long and include at least one letter and one number.'
+      );
       return;
     }
 
@@ -47,10 +70,10 @@ const Register = () => {
 
     setIsSubmitting(true);
     const result = await register({
-      name,
-      email,
+      name: trimmedName,
+      email: trimmedEmail,
       password,
-      studentId,
+      studentId: trimmedStudentId,
     });
     setIsSubmitting(false);
 
@@ -86,12 +109,12 @@ const Register = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Full Name
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <User className="w-4 h-4" />
                 </div>
@@ -111,7 +134,7 @@ const Register = () => {
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Student ID / Roll No.
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <IdCard className="w-4 h-4" />
                 </div>
@@ -131,7 +154,7 @@ const Register = () => {
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Campus Email Address
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Mail className="w-4 h-4" />
                 </div>
@@ -149,9 +172,9 @@ const Register = () => {
 
             <div>
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                Password (min. 6 characters)
+                Password (min. 6 chars, letter & number)
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Lock className="w-4 h-4" />
                 </div>
@@ -172,7 +195,7 @@ const Register = () => {
               <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                 Confirm Password
               </label>
-              <div className="relative rounded-xl shadow-xs">
+              <div className="relative rounded-xl shadow-sm">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Lock className="w-4 h-4" />
                 </div>

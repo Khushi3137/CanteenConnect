@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ORDER_STATUSES } = require('../utils/orderStatus');
 
 const orderItemSchema = new mongoose.Schema(
   {
@@ -25,6 +26,30 @@ const orderItemSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+    },
+  },
+  { _id: false }
+);
+
+const statusHistorySchema = new mongoose.Schema(
+  {
+    status: {
+      type: String,
+      enum: ORDER_STATUSES,
+      required: true,
+    },
+    changedAt: {
+      type: Date,
+      default: Date.now,
+    },
+    changedBy: {
+      type: String,
+      enum: ['student', 'admin', 'system'],
+      default: 'system',
+    },
+    note: {
+      type: String,
+      default: '',
     },
   },
   { _id: false }
@@ -58,15 +83,7 @@ const orderSchema = new mongoose.Schema(
     },
     orderStatus: {
       type: String,
-      enum: [
-        'Placed',
-        'Accepted',
-        'Preparing',
-        'Ready for Pickup',
-        'Completed',
-        'Cancelled',
-        'Rejected',
-      ],
+      enum: ORDER_STATUSES,
       default: 'Placed',
     },
     paymentMethod: {
@@ -78,9 +95,40 @@ const orderSchema = new mongoose.Schema(
       enum: ['Pending', 'Paid'],
       default: 'Pending',
     },
+    paidAt: {
+      type: Date,
+      default: null,
+    },
+    paymentConfirmedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    pickupType: {
+      type: String,
+      enum: ['Immediate', 'Scheduled'],
+      default: 'Immediate',
+    },
+    scheduledPickupTime: {
+      type: Date,
+      default: null,
+    },
+    pickupTimeLabel: {
+      type: String,
+      trim: true,
+      default: 'Immediate Preparation',
+    },
     notes: {
       type: String,
       default: '',
+    },
+    statusReason: {
+      type: String,
+      default: '',
+    },
+    statusHistory: {
+      type: [statusHistorySchema],
+      default: [],
     },
   },
   {

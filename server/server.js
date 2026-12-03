@@ -2,7 +2,12 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
+const { getRequiredEnv, getAllowedOrigins } = require('./config/env');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+
+// Ensure critical environment secrets exist on startup
+getRequiredEnv('JWT_SECRET');
+getRequiredEnv('MONGO_URI');
 
 // Import routes
 const authRoutes = require('./routes/authRoutes');
@@ -14,16 +19,40 @@ const adminRoutes = require('./routes/adminRoutes');
 connectDB();
 
 const app = express();
+app.disable('x-powered-by');
 
-// Middleware
-app.use(cors({
-  origin: '*', // Allow development origins
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
+// Basic security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Environment-based CORS allowlist
+const allowedOrigins = getAllowedOrigins();
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests without Origin header (e.g., curl, server-to-server, mobile apps)
+      if (!origin) {
+        return callback(null, true);
+      }
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      const corsError = new Error('CORS policy: Origin not allowed');
+      corsError.statusCode = 403;
+      return callback(corsError);
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
+
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

@@ -7,8 +7,14 @@ const notFound = (req, res, next) => {
 
 // General Error handler
 const errorHandler = (err, req, res, next) => {
-  let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  let statusCode = err.statusCode || (res.statusCode === 200 ? 500 : res.statusCode);
   let message = err.message || 'Internal Server Error';
+
+  // Handle malformed JSON request bodies
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    statusCode = 400;
+    message = 'Invalid JSON request payload';
+  }
 
   // Handle Mongoose Bad ObjectId (CastError)
   if (err.name === 'CastError' && err.kind === 'ObjectId') {
@@ -19,7 +25,7 @@ const errorHandler = (err, req, res, next) => {
   // Handle Mongoose duplicate key (e.g., duplicate email)
   if (err.code === 11000) {
     statusCode = 400;
-    const field = Object.keys(err.keyValue)[0];
+    const field = err.keyValue ? Object.keys(err.keyValue)[0] : 'field';
     message = `Duplicate value entered for ${field}. Please use another value.`;
   }
 
@@ -31,10 +37,15 @@ const errorHandler = (err, req, res, next) => {
       .join(', ');
   }
 
+  // Never leak stack traces or request secrets to API consumers; log safe summaries server-side
+  if (statusCode >= 500) {
+    console.error(`[Server Error ${statusCode}] ${req.method} ${req.originalUrl}: ${message}`);
+    message = 'An unexpected server error occurred. Please try again later.';
+  }
+
   res.status(statusCode).json({
     success: false,
     message,
-    stack: process.env.NODE_ENV === 'production' ? null : err.stack,
   });
 };
 

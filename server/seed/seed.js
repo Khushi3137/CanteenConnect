@@ -97,9 +97,13 @@ const sampleFoods = [
 
 const seedData = async () => {
   try {
-    const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/campus_canteen';
-    console.log(`Connecting to MongoDB at ${mongoUri}...`);
-    await mongoose.connect(mongoUri);
+    const mongoUri = process.env.MONGO_URI;
+    if (!mongoUri || !mongoUri.trim()) {
+      throw new Error('Missing required environment variable: MONGO_URI');
+    }
+    console.log('Connecting to MongoDB...');
+    const conn = await mongoose.connect(mongoUri.trim());
+    console.log(`Connected to host: ${conn.connection.host}, database: ${conn.connection.name}`);
 
     console.log('Clearing existing data...');
     await User.deleteMany({});

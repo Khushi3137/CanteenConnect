@@ -12,8 +12,13 @@ import {
 } from 'lucide-react';
 import { orderService } from '../../services/orderService';
 import StatusBadge from '../../components/StatusBadge';
+import PaymentBadge from '../../components/PaymentBadge';
 import ConfirmationModal from '../../components/ConfirmationModal';
 import LoadingSpinner from '../../components/LoadingSpinner';
+import {
+  getOrderStatusReason,
+  formatOrderPickupTime,
+} from '../../utils/orderStatus';
 
 const OrderDetailsPage = () => {
   const { id } = useParams();
@@ -21,6 +26,7 @@ const OrderDetailsPage = () => {
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState(false);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancellationReason, setCancellationReason] = useState('');
   const [actionMessage, setActionMessage] = useState('');
@@ -34,7 +40,9 @@ const OrderDetailsPage = () => {
       }
     } catch (err) {
       console.error('Error fetching order details:', err);
-      setErrorMessage('Could not load order details.');
+      setErrorMessage(
+        err.response?.data?.message || 'Could not load order details.'
+      );
     } finally {
       setLoading(false);
     }
@@ -45,17 +53,25 @@ const OrderDetailsPage = () => {
   }, [id]);
 
   const handleCancelOrder = async () => {
+    setCancelling(true);
+    setErrorMessage('');
     try {
-      const res = await orderService.cancelOrder(order._id, cancellationReason || 'Cancelled by student');
+      const res = await orderService.cancelOrder(
+        order._id,
+        cancellationReason.trim() || 'Cancelled by student'
+      );
       if (res.success) {
         setCancelModalOpen(false);
+        setCancellationReason('');
         setActionMessage('Order was successfully cancelled.');
-        fetchOrder();
+        await fetchOrder();
       }
     } catch (err) {
       const msg = err.response?.data?.message || 'Could not cancel order.';
       setErrorMessage(msg);
       setCancelModalOpen(false);
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -86,11 +102,12 @@ const OrderDetailsPage = () => {
             <ArrowLeft className="w-5 h-5" />
           </button>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-black text-slate-900">
                 Order #{order.orderId}
               </h1>
               <StatusBadge status={order.orderStatus} size="sm" />
+              <PaymentBadge status={order.paymentStatus} showPrefix size="sm" />
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
               Ordered on {new Date(order.createdAt).toLocaleString()}
@@ -121,7 +138,7 @@ const OrderDetailsPage = () => {
       )}
 
       {/* Main Order Card */}
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
         {/* Items Table */}
         <div className="p-6">
           <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">
@@ -168,13 +185,25 @@ const OrderDetailsPage = () => {
           </div>
 
           <div>
-            <span className="text-slate-400 block font-medium">Payment Mode & Status</span>
-            <span className="text-slate-800 font-bold">
-              {order.paymentMethod} •{' '}
-              <span className={order.paymentStatus === 'Paid' ? 'text-emerald-600' : 'text-amber-600'}>
-                {order.paymentStatus}
-              </span>
+            <span className="text-slate-400 block font-medium">Pickup Time</span>
+            <span className="text-orange-600 font-bold">
+              {formatOrderPickupTime(order)}
             </span>
+          </div>
+
+          <div>
+            <span className="text-slate-400 block font-medium mb-1">Payment Mode & Status</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-slate-800 font-bold">
+                {order.paymentMethod || 'Cash on Pickup'}
+              </span>
+              <PaymentBadge status={order.paymentStatus} size="sm" />
+            </div>
+            {order.paidAt && (
+              <span className="text-[11px] text-emerald-700 block mt-1">
+                Confirmed Paid at {new Date(order.paidAt).toLocaleString()}
+              </span>
+            )}
           </div>
 
           <div>
@@ -190,7 +219,45 @@ const OrderDetailsPage = () => {
               {order.notes || 'None specified'}
             </span>
           </div>
+
+          {getOrderStatusReason(order) && (
+            <div className="sm:col-span-2">
+              <span className="text-slate-400 block font-medium">
+                {order.orderStatus} Reason
+              </span>
+              <span className="text-rose-700 font-semibold">
+                {getOrderStatusReason(order)}
+              </span>
+            </div>
+          )}
         </div>
+
+        {order.statusHistory?.length > 0 && (
+          <div className="p-6 border-t border-slate-100">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <Clock className="w-3.5 h-3.5" />
+              Order Status Timeline
+            </h2>
+            <div className="space-y-2">
+              {order.statusHistory.map((entry, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between text-xs bg-slate-50 px-3 py-2 rounded-xl"
+                >
+                  <div>
+                    <span className="font-bold text-slate-800">{entry.status}</span>
+                    {entry.note && (
+                      <span className="text-slate-500 ml-2">— {entry.note}</span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-slate-400 shrink-0 ml-2">
+                    {new Date(entry.changedAt).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <ConfirmationModal
@@ -200,9 +267,24 @@ const OrderDetailsPage = () => {
         confirmText="Confirm Cancellation"
         cancelText="Keep Order"
         isDanger={true}
+        isLoading={cancelling}
         onConfirm={handleCancelOrder}
-        onCancel={() => setCancelModalOpen(false)}
-      />
+        onCancel={() => {
+          setCancelModalOpen(false);
+          setCancellationReason('');
+        }}
+      >
+        <label className="block text-xs font-bold text-slate-700 mb-1">
+          Reason for Cancellation (Optional)
+        </label>
+        <input
+          type="text"
+          value={cancellationReason}
+          onChange={(e) => setCancellationReason(e.target.value)}
+          placeholder="e.g., Schedule changed / Ordered by mistake"
+          className="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+        />
+      </ConfirmationModal>
     </div>
   );
 };

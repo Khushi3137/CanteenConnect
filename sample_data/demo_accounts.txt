@@ -1,0 +1,16 @@
+Campus Canteen Pre-Order Management System
+Demo Accounts
+
+Administrator Account
+Email: admin@example.com
+Password: Admin@123
+Role: admin
+
+Student Account
+Email: student@example.com
+Password: Student@123
+Student ID: STU-2024-001
+Role: student
+
+These accounts are created by the server seed script.
+For demonstration and academic testing only; change credentials before production use.
