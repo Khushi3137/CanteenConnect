@@ -1,7 +1,5 @@
 ﻿# Campus Canteen Pre-Order Management System
 
-**README updated: 3 December 2026**
-
 A full-stack campus canteen ordering application built with the MERN stack (MongoDB, Express.js, React, and Node.js) and Tailwind CSS. Students can browse the menu, manage a cart, place immediate or scheduled pickup orders, and follow order progress. Canteen staff can manage menu items, process orders, and record cash payments.
 
 ## Project overview
